@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Календарь жизни — 90 лет</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#faf8f4;--card:#fff;--tx:#1d1d1f;--mut:#7a7a80;--ln:#e6e2da;--past:#c9c4b8;--emp:#ece8df;--acc:#d9622b;--ok:#3f9d6b;--off:#4a7fd1}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16161a;--card:#1f1f25;--tx:#f0efec;--mut:#9a9aa2;--ln:#2e2e36;--past:#4a4a54;--emp:#2a2a32}}
+:root[data-theme="dark"]{--bg:#16161a;--card:#1f1f25;--tx:#f0efec;--mut:#9a9aa2;--ln:#2e2e36;--past:#4a4a54;--emp:#2a2a32}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:860px){.wrap{grid-template-columns:320px 1fr;align-items:start}.side{position:sticky;top:12px}}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+.mut{color:var(--mut);font-size:13px}
+input,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:9px;padding:8px}
+textarea{width:100%;min-height:80px;resize:vertical}
+button{cursor:pointer}button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stats{display:flex;gap:16px;margin-top:8px}.stats b{font-size:22px;display:block}
+.goal{border-top:1px solid var(--ln);padding-top:10px;margin-top:10px}
+.goal input.t{width:100%;font-weight:600}
+.sub{margin:8px 0 0 10px;padding-left:10px;border-left:2px solid var(--ln)}
+.sub input.t{width:100%}.task{display:flex;gap:6px;align-items:center;margin-top:6px}
+.task input[type=text]{flex:1;min-width:0;padding:5px 8px}.task.d input[type=text]{text-decoration:line-through;color:var(--mut)}
+.x{border:none;background:none;color:var(--mut);padding:2px 6px}
+.year{display:flex;gap:6px;align-items:flex-start;margin-bottom:4px}
+.yl{width:22px;font-size:10px;color:var(--mut);text-align:right;padding-top:1px;flex:none}
+.g{display:grid;grid-template-columns:repeat(73,1fr);gap:1px;flex:1}
+.c{aspect-ratio:1;background:var(--emp);border-radius:1px;cursor:pointer}
+.c.p{background:var(--past)}.c.n{background:var(--ok)}.c.o{background:var(--off)}
+.c.t{background:var(--acc);outline:2px solid var(--acc);outline-offset:1px}.c.s{outline:2px solid var(--tx);outline-offset:1px;position:relative}
+.leg{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+#ed{margin:16px 0 0;display:none;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.15)}#ed textarea{min-height:56px}.c{scroll-margin:220px 0 120px}.pocket{width:100%;text-align:left;margin-bottom:8px;display:none}
+</style></head><body>
+<div class="wrap">
+<div class="side">
+ <div class="card">
+  <h1>Календарь жизни</h1>
+  <div class="mut">Одна клетка — один день. 90 лет = 32 850 клеток.</div>
+  <div class="row" style="margin-top:10px"><label class="mut">Дата рождения</label><input type="date" id="birth"></div>
+  <div class="stats"><div><b id="lived">—</b><span class="mut">прожито дней</span></div><div><b id="left">—</b><span class="mut">осталось клеток</span></div></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h2>Мои цели</h2><div class="mut">Цель → маленькие цели → задачи</div><div id="goals"></div></div>
+ <div class="row" style="margin-top:12px"><button id="exp">Сохранить копию</button><button id="imp">Загрузить копию</button><input type="file" id="file" accept=".json" hidden></div>
+ <div class="mut" style="margin-top:6px">Данные хранятся в этом браузере. Делайте копию, чтобы не потерять.</div>
+</div>
+<div>
+ <div class="card">
+  <div class="leg"><span><i style="background:var(--past)"></i>прожито</span><span><i style="background:var(--ok)"></i>работал</span><span><i style="background:var(--off)"></i>выходной</span><span><i style="background:var(--acc)"></i>сегодня</span><span><i style="background:var(--emp)"></i>впереди</span></div>
+  <div class="row"><button id="today">К сегодняшнему дню</button></div>
+ </div>
+ <div id="ed" class="card">
+   <h2 id="edt"></h2>
+   <div class="row" style="margin-bottom:8px"><label><input type="checkbox" id="off"> Выходной</label></div>
+   <textarea id="note" placeholder="Какую работу я сегодня проделал?"></textarea>
+   <div class="row" style="margin-top:8px"><button id="prev">←</button><button id="next">→</button><button class="p" id="save">Сохранить</button></div>
+ </div>
+ <div class="card" style="margin-top:16px" id="cal"><button class="pocket" id="pocket"></button><div id="yrs"></div></div>
+</div>
+</div>
+<script>
+const N=90*365;let S={birth:"",days:{},goals:[0,1].map(()=>({title:"",subs:[]}))};let sel=-1;
+try{const r=localStorage.getItem("lifecal");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem("lifecal",JSON.stringify(S))}catch(e){}}
+function bd(){if(!S.birth)return null;const[a,b,c]=S.birth.split("-").map(Number);return new Date(a,b-1,c)}
+function todayIdx(){const b=bd();if(!b)return -1;const n=new Date();return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-b)/864e5)}
+function dateOf(i){const b=bd();return new Date(b.getFullYear(),b.getMonth(),b.getDate()+i)}
+let h="";for(let y=0;y<90;y++){h+='<div class="year" data-y="'+y+'"><div class="yl">'+(y%5==0?y:"")+'</div><div class="g">';for(let d=0;d<365;d++)h+='<div class="c" data-i="'+(y*365+d)+'"></div>';h+="</div></div>"}
+$("yrs").innerHTML=h;const cells=$("yrs").querySelectorAll(".c");
+let folded=true;function curYear(){const t=todayIdx();return t>=0?Math.min(89,Math.floor(t/365)):0}
+function fold(){const cy=curYear(),yrs=$("yrs").children;for(let y=0;y<90;y++)yrs[y].style.display=(folded&&y<cy)?"none":"";const pk=$("pocket");pk.style.display=cy>0?"block":"none";pk.textContent=folded?"▸ Прожитые годы ("+cy+") — показать":"▾ Прожитые годы ("+cy+") — скрыть"}
+$("pocket").onclick=()=>{folded=!folded;fold()};
+function paint(){const t=todayIdx();cells.forEach((c,i)=>{const e=S.days[i];let k="c";if(t>=0&&i<t)k+=" p";if(e&&e.off)k+=" o";else if(e&&e.note)k+=" n";if(i==t)k+=" t";if(i==sel)k+=" s";c.className=k});
+ $("lived").textContent=t>=0?Math.max(0,Math.min(t,N)).toLocaleString("ru"):"—";$("left").textContent=t>=0?Math.max(0,N-t).toLocaleString("ru"):"—";fold()}
+function openDay(i){if(!bd()){alert("Сначала укажите дату рождения");return}if(i<0||i>=N)return;sel=i;const e=S.days[i]||{};
+ $("ed").style.display="block";$("edt").textContent=dateOf(i).toLocaleDateString("ru",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · день №"+(i+1);
+ $("note").value=e.note||"";$("off").checked=!!e.off;if(folded&&Math.floor(i/365)<curYear())folded=false;paint();cells[i].scrollIntoView({block:"nearest"})}
+$("cal").onclick=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!==undefined)openDay(+i)};
+$("save").onclick=()=>{const n=$("note").value.trim(),o=$("off").checked;if(n||o)S.days[sel]={note:n,off:o};else delete S.days[sel];save();paint()};
+$("prev").onclick=()=>openDay(sel-1);$("next").onclick=()=>openDay(sel+1);
+$("today").onclick=()=>{const t=todayIdx();if(t<0)return alert("Сначала укажите дату рождения");openDay(t);cells[t].scrollIntoView({block:"center",behavior:"smooth"})};
+$("birth").value=S.birth;$("birth").onchange=e=>{S.birth=e.target.value;save();paint()};
+function goals(){const g=$("goals");g.innerHTML="";S.goals.forEach((G,gi)=>{const d=document.createElement("div");d.className="goal";
+ d.innerHTML='<input class="t" placeholder="Цель '+(gi+1)+'" value="'+esc(G.title)+'">';d.firstChild.oninput=e=>{G.title=e.target.value;save()};
+ G.subs.forEach((s,si)=>{const sd=document.createElement("div");sd.className="sub";
+  sd.innerHTML='<div class="row"><input class="t" placeholder="Маленькая цель" value="'+esc(s.title)+'"><button class="x">✕</button></div>';
+  sd.querySelector("input").oninput=e=>{s.title=e.target.value;save()};sd.querySelector(".x").onclick=()=>{G.subs.splice(si,1);save();goals()};
+  s.tasks=s.tasks||[];s.tasks.forEach((t,ti)=>{const td=document.createElement("div");td.className="task"+(t.done?" d":"");
+   td.innerHTML='<input type="checkbox"'+(t.done?" checked":"")+'><input type="text" placeholder="Задача" value="'+esc(t.t)+'"><button class="x">✕</button>';
+   const[c,tx,x]=td.children;c.onchange=()=>{t.done=c.checked;save();goals()};tx.oninput=()=>{t.t=tx.value;save()};x.onclick=()=>{s.tasks.splice(ti,1);save();goals()};sd.appendChild(td)});
+  const at=document.createElement("button");at.textContent="+ задача";at.style.marginTop="6px";at.onclick=()=>{s.tasks.push({t:"",done:false});save();goals()};sd.appendChild(at);d.appendChild(sd)});
+ const as=document.createElement("button");as.textContent="+ маленькая цель";as.style.marginTop="8px";as.onclick=()=>{G.subs.push({title:"",tasks:[]});save();goals()};d.appendChild(as);g.appendChild(d)})}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+$("exp").onclick=()=>{const a=document.createElement("a");a.href="data:application/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(S));a.download="life-calendar.json";a.click()};
+$("imp").onclick=()=>$("file").click();
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=Object.assign(S,JSON.parse(r.result));save();$("birth").value=S.birth;goals();paint()}catch(x){alert("Не удалось прочитать файл")}};r.readAsText(f)};
+goals();paint();
+</script></body></html>
